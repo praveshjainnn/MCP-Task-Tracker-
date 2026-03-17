@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AntiGravity Task Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --panel-bg: rgba(22, 27, 34, 0.7);
+            --border-color: rgba(48, 54, 61, 0.8);
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent-color: #58a6ff;
+            --accent-hover: #3182ce;
+            
+            --priority-high: #f85149;
+            --priority-medium: #d29922;
+            --priority-low: #3fb950;
+            
+            --bg-gradient: radial-gradient(circle at 15% 50%, rgba(88, 166, 255, 0.08), transparent 25%),
+                           radial-gradient(circle at 85% 30%, rgba(46, 160, 67, 0.05), transparent 25%);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Glassmorphism Container */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 40px 20px;
+            padding: 30px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h1 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 24px;
+            background: linear-gradient(90deg, #58a6ff, #a371f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Form styling */
+        .add-task-form {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        input, select, button {
+            font-family: inherit;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: rgba(13, 17, 23, 0.6);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+        }
+
+        input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        button.primary {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.2s ease;
+        }
+
+        button.primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button.primary:active {
+            transform: scale(0.97);
+        }
+
+        /* Task List */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(22, 27, 34, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            background: rgba(22, 27, 34, 0.8);
+            border-color: var(--text-secondary);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .priority-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .priority-HIGH { background-color: var(--priority-high); box-shadow: 0 0 8px var(--priority-high); }
+        .priority-MEDIUM { background-color: var(--priority-medium); box-shadow: 0 0 8px var(--priority-medium); }
+        .priority-LOW { background-color: var(--priority-low); box-shadow: 0 0 8px var(--priority-low); }
+
+        .task-title {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .task-title.done {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        button.action-btn {
+            background: transparent;
+            padding: 8px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        button.action-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-delete { color: #f85149; }
+        .btn-advance { color: #3fb950; }
+
+        .status-badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Loading */
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(88, 166, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-color);
+            animation: spin 1s ease-in-out infinite;
+            margin: 40px auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* AI Agent UI */
+        .ai-panel {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(88, 166, 255, 0.05);
+            border: 1px dashed var(--accent-color);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .ai-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .ai-input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .ai-response {
+            font-size: 13px;
+            font-style: italic;
+            color: var(--text-secondary);
+            padding: 8px;
+            border-left: 2px solid var(--accent-color);
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>AntiGravity Dashboard</h1>
+        <div class="stats" id="task-count">Loading stats...</div>
+    </header>
+
+    <form class="add-task-form" id="add-task-form">
+        <input type="text" id="task-title" placeholder="What needs to be done?" required autocomplete="off">
+        <select id="task-priority">
+            <option value="HIGH">High Priority</option>
+            <option value="MEDIUM" selected>Medium Priority</option>
+            <option value="LOW">Low Priority</option>
+        </select>
+        <button type="submit" class="primary" id="add-btn">Create Task</button>
+    </form>
+
+    <div class="task-list" id="task-list">
+        <!-- Tasks will be injected here via JS -->
+        <div class="spinner" id="spinner"></div>
+    </div>
+
+    <div class="ai-panel">
+        <div class="ai-header">
+            <span>✨</span> Smart AI Agent
+        </div>
+        <div class="ai-input-wrapper">
+            <input type="text" id="ai-prompt" class="ai-input" placeholder="Try 'summary', 'stale', 'kickstart', or 'cleanup'..." autocomplete="off">
+            <button class="primary" onclick="runSmartAgent()" id="ai-btn">Execute</button>
+        </div>
+        <div id="ai-response" class="ai-response"></div>
+    </div>
+</div>
+
+<script>
+    // --- MCP API Client ---
+    // We talk to the Spring Boot JSON-RPC controller directly using standard HTTP!
+    const MCP_URL = 'http://localhost:8085/mcp';
+
+    async function callMcpTool(methodName, args = {}) {
+        const payload = {
+            jsonrpc: "2.0",
+            id: Date.now(),
+            method: "tools/call",
+            params: {
+                name: methodName,
+                arguments: args
+            }
+        };
+
+        const res = await fetch(MCP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        
+        // MCP usually packs the text result inside result.content array
+        if (data.result.content && data.result.content.length > 0) {
+            return data.result.content[0].text;
+        }
+        return data.result;
+    }
+
+    // --- UI Logic ---
+    
+    async function refreshTasks() {
+        const listEl = document.getElementById('task-list');
+        const countEl = document.getElementById('task-count');
+        
+        try {
+            // First hit the get_task_count tool!
+            const countText = await callMcpTool('get_task_count');
+            countEl.innerText = countText.replace('📊 ', '');
+
+            // Second hit the get_all_tasks tool!
+            const tasksString = await callMcpTool('get_all_tasks');
+            listEl.innerHTML = '';
+            
+            if (tasksString.includes('No tasks found')) {
+                listEl.innerHTML = `<div style="text-align:center; color: #8b949e; padding: 20px;">No active tasks. You're all caught up! ✨</div>`;
+                return;
+            }
+
+            // Since tools natively return text designed for LLMs, we scrape it visually via Regex
+            // Example line: [TODO] [HIGH] Walk the dog (ID: abc-123)
+            const lines = tasksString.split('\n');
+            const regex = /\[(.*?)\] \[(.*?)\] (.*) \(ID: (.*?)\)/;
+
+            for (const line of lines) {
+                const match = line.match(regex);
+                if (match) {
+                    const status = match[1];
+                    const priority = match[2];
+                    const title = match[3];
+                    const id = match[4];
+
+                    renderTaskCard(id, title, priority, status);
+                }
+            }
+
+        } catch (e) {
+            console.error(e);
+            listEl.innerHTML = `<div style="color: #f85149; text-align: center;">Error connecting to MCP Backend. Make sure it's running via normal HTTP mode!</div>`;
+        }
+    }
+
+    function renderTaskCard(id, title, priority, status) {
+        const listEl = document.getElementById('task-list');
+        const isDone = status === 'DONE';
+
+        const card = document.createElement('div');
+        card.className = 'task-card';
+
+        // Choose next status
+        let nextStatusTxt = '';
+        let nextStatusMode = '';
+        if (status === 'TODO') { nextStatusTxt = 'Start'; nextStatusMode = 'IN_PROGRESS'; }
+        else if (status === 'IN_PROGRESS') { nextStatusTxt = 'Finish'; nextStatusMode = 'DONE'; }
+
+        card.innerHTML = `
+            <div class="task-info">
+                <div class="priority-dot priority-${priority}" title="${priority} Priority"></div>
+                <div>
+                    <div class="task-title ${isDone ? 'done' : ''}">${title}</div>
+                    <div class="status-badge" style="margin-top:4px;">${status.replace('_', ' ')}</div>
+                </div>
+            </div>
+            <div class="task-actions">
+                ${!isDone ? `<button class="action-btn btn-advance" onclick="updateTask('${id}', '${title}', '${nextStatusMode}')">${nextStatusTxt}</button>` : ''}
+                <button class="action-btn btn-delete" onclick="deleteTask('${id}')">Delete</button>
+            </div>
+        `;
+
+        listEl.appendChild(card);
+    }
+
+    // Handlers
+    document.getElementById('add-task-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById('task-title');
+        const prioInput = document.getElementById('task-priority');
+        const submitBtn = document.getElementById('add-btn');
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Creating...';
+
+        try {
+            await callMcpTool('create_task', {
+                title: titleInput.value.trim(),
+                priority: prioInput.value
+            });
+            titleInput.value = '';
+        } catch(e) { alert("Failed to create task"); }
+        
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Create Task';
+        await refreshTasks();
+    });
+
+    window.updateTask = async (id, title, newStatus) => {
+        try {
+            await callMcpTool('update_status', { id: id, status: newStatus });
+            refreshTasks();
+        } catch(e) { console.error(e); }
+    };
+
+    window.deleteTask = async (id) => {
+        try {
+            await callMcpTool('delete_task', { id: id });
+            refreshTasks();
+        } catch(e) { console.error(e); }
+    };
+
+    window.runSmartAgent = async () => {
+        const promptInput = document.getElementById('ai-prompt');
+        const responseEl = document.getElementById('ai-response');
+        const btn = document.getElementById('ai-btn');
+        const prompt = promptInput.value.trim();
+
+        if (!prompt) return;
+
+        btn.disabled = true;
+        btn.innerText = 'Thinking...';
+        responseEl.style.display = 'none';
+
+        try {
+            const result = await callMcpTool('smart_agent', { prompt: prompt });
+            responseEl.innerText = result;
+            responseEl.style.display = 'block';
+            promptInput.value = '';
+            await refreshTasks();
+        } catch (e) {
+            responseEl.innerText = "❌ AI Error: " + e.message;
+            responseEl.style.display = 'block';
+        }
+
+        btn.disabled = false;
+        btn.innerText = 'Execute';
+    };
+
+    // Make initial load
+    window.onload = refreshTasks;
+
+</script>
+</body>
+</html>
